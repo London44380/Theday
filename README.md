@@ -1,39 +1,73 @@
-# THEDAY — scanner de reconnaissance web / mauvaises configurations
+# Theday
 
-Scanner de reconnaissance web qui vérifie sur une cible : les en-têtes de sécurité manquants, les fuites de version (`Server`, `X-Powered-By`...), les cookies sans `Secure`/`HttpOnly`, les chemins sensibles exposés (`.git/config`, `.env`, sauvegardes, `wp-login.php`...), la chaîne de redirections (avec détection de boucle), `robots.txt`/`sitemap.xml`, et l'état du certificat TLS (expiration, protocole obsolète). Peut sauvegarder les ressources trouvées et forcer la résolution DNS vers une IP donnée pour atteindre un serveur d'origine directement (comme `curl --resolve`), Host/SNI/vérification du certificat restant sur le nom réel.
-*Web recon scanner for missing security headers, version-disclosure headers, insecure cookie flags, exposed sensitive paths, redirect chains, robots/sitemap hints and TLS certificate issues — with optional file download and DNS override to reach an origin server directly.*
+Web recon / misconfiguration scanner. Needs `requests`.
 
-> **Usage autorisé uniquement.** Ne scanner que des hôtes que vous possédez ou pour lesquels vous avez une autorisation explicite (mission de pentest, CTF, bug bounty dans le périmètre). Le scan non autorisé de systèmes tiers peut être illégal selon votre juridiction.
+Checks a target for: missing security headers, version-disclosure headers
+(`Server`, `X-Powered-By`...), cookies without `Secure`/`HttpOnly`, exposed
+sensitive paths (`.git/config`, `.env`, backups, `wp-login.php`...), the
+redirect chain (with loop detection), `robots.txt`/`sitemap.xml`, and the TLS
+certificate's state (expiry, obsolete protocol). Can save the resources it
+finds and force DNS resolution to a given IP to reach an origin server
+directly (like `curl --resolve`), with Host/SNI/certificate check staying on
+the real hostname.
 
-## Usage
-```bash
-pip install -r requirements.txt
-python3 theday.py exemple.com
-python3 theday.py https://exemple.com --download ./trouvailles
-python3 theday.py exemple.com --resolve 203.0.113.10
-```
+> **Authorized use only.** Only scan hosts you own or have explicit
+> permission to test (pentest engagement, CTF, in-scope bug bounty).
+> Unauthorized scanning of third-party systems can be illegal depending on
+> your jurisdiction.
 
-## Options
-| Option | Rôle |
-|---|---|
-| `target` | URL ou nom d'hôte cible (doit être autorisé pour le test) |
-| `--timeout` | Timeout de requête en secondes (défaut 10) |
-| `--no-banner` | Supprime la bannière ASCII |
-| `--download DIR` | Télécharge les ressources exposées/redirigées trouvées pendant le scan dans ce dossier |
-| `--resolve IP` | Force la résolution DNS du nom de la cible vers cette IP (comme `curl --resolve`), pour atteindre un serveur d'origine directement en contournant le DNS d'un CDN/WAF — Host/SNI/vérification du certificat restent sur le nom réel |
+## Requirements
 
-## Ce qu'il vérifie
-| Signal | Détail |
-|---|---|
-| En-têtes de sécurité | `Strict-Transport-Security`, `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` |
-| Fuite de version | `Server`, `X-Powered-By`, `X-AspNet-Version`, `X-Generator` |
-| Cookies | Drapeaux `Secure`/`HttpOnly` manquants |
-| Chemins sensibles | `.git/config`, `.git/HEAD`, `.env`, sauvegardes `wp-config`/`config.php`, `docker-compose.yml`, `id_rsa`, `phpinfo.php`, `server-status`, `wp-login.php`... |
-| Redirections | Chaîne complète suivie manuellement, boucles détectées |
-| `robots.txt`/`sitemap.xml` | Signale le nombre d'entrées `Disallow` (chemins potentiellement cachés) |
-| TLS | Expiration du certificat (ou déjà expiré), protocole obsolète (TLSv1/1.1) |
-
-## Dépendances
 ```
 requests>=2.31
 ```
+
+## Usage
+
+```sh
+pip install -r requirements.txt
+python3 theday.py example.com
+python3 theday.py https://example.com --download ./findings
+python3 theday.py example.com --resolve 203.0.113.10
+```
+
+## Options
+
+```
+usage: theday.py [-h] [--timeout TIMEOUT] [--no-banner] [--download DIR]
+                 [--resolve IP]
+                 target
+
+positional arguments:
+  target             Target URL or hostname (must be authorized for testing)
+
+options:
+  -h, --help         show this help message and exit
+  --timeout TIMEOUT  Request timeout in seconds
+  --no-banner        Suppress ASCII banner
+  --download DIR     Download exposed/redirected resources found during the
+                     scan into DIR
+  --resolve IP       Force DNS resolution of target's hostname to this IP
+                     (like `curl --resolve`), e.g. to reach an origin server
+                     directly, bypassing a CDN/WAF's DNS record. Host
+                     header/SNI/cert check still use the real hostname from
+                     `target`. Example: theday.py example.com --resolve
+                     203.0.113.10
+```
+
+## What it checks
+
+| Signal | Detail |
+|---|---|
+| Security headers | `Strict-Transport-Security`, `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` |
+| Version disclosure | `Server`, `X-Powered-By`, `X-AspNet-Version`, `X-Generator` |
+| Cookies | Missing `Secure`/`HttpOnly` flags |
+| Sensitive paths | `.git/config`, `.git/HEAD`, `.env`, `wp-config`/`config.php` backups, `docker-compose.yml`, `id_rsa`, `phpinfo.php`, `server-status`, `wp-login.php`... |
+| Redirects | Full chain followed manually, loops detected |
+| `robots.txt`/`sitemap.xml` | Reports the number of `Disallow` entries (potentially hidden paths) |
+| TLS | Certificate expiry (or already expired), obsolete protocol (TLSv1/1.1) |
+
+## License
+
+All rights reserved. © 2026 London088. Source is published for review and
+transparency; no license to use, copy, modify or redistribute is granted.
