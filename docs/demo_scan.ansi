@@ -1,0 +1,28 @@
+[91m[1m
+ _____ _   _ _____ ____    _ __   __
+|_   _| | | | ____|  _ \  / \\ \ / /
+  | | | |_| |  _| | | | |/ _ \\ V /
+  | | |  _  | |___| |_| / ___ \| |
+  |_| |_| |_|_____|____/_/   \_\_|
+[0m
+[91m[1m            THEDAY[0m
+[91m        Web Recon / Misconfig Scanner[0m
+
+[1mTarget:[0m http://127.0.0.1:8093
+[1mStarted:[0m 2026-12-06T15:04:30.874972+00:00
+
+[1mFindings:[0m
+
+[93m[MISSING_HEADER][0m Strict-Transport-Security
+[93m[MISSING_HEADER][0m Content-Security-Policy
+[93m[MISSING_HEADER][0m X-Frame-Options
+[93m[MISSING_HEADER][0m X-Content-Type-Options
+[93m[MISSING_HEADER][0m Referrer-Policy
+[93m[MISSING_HEADER][0m Permissions-Policy
+[93m[VERSION_DISCLOSURE][0m Server: BaseHTTP/0.6 Python/3.12.3
+[91m[EXPOSED_PATH][0m http://127.0.0.1:8093/config.php.bak -> HTTP 200
+[91m[EXPOSED_PATH][0m http://127.0.0.1:8093/phpinfo.php -> HTTP 200
+[91m[EXPOSED_PATH][0m http://127.0.0.1:8093/admin/ -> HTTP 200
+[91m[EXPOSED_PATH][0m http://127.0.0.1:8093/wp-login.php -> HTTP 200
+
+[1mTotal findings:[0m 11

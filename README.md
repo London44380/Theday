@@ -11,6 +11,8 @@ finds and force DNS resolution to a given IP to reach an origin server
 directly (like `curl --resolve`), with Host/SNI/certificate check staying on
 the real hostname.
 
+![Demo: scan of a disposable local test server, fictitious pages](docs/demo.gif)
+
 > **Authorized use only.** Only scan hosts you own or have explicit
 > permission to test (pentest engagement, CTF, in-scope bug bounty).
 > Unauthorized scanning of third-party systems can be illegal depending on
